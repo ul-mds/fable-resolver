@@ -28,6 +28,7 @@ jobs:
       - name: Test
         run: poetry run pytest tests --cov=fable_resolver --cov-branch --cov-fail-under=90
         env:
+          DATA_PROVIDER__SOURCE: ${{ matrix.data-provider }}
           PYTEST_USE_TESTCONTAINERS: 1
           PYTEST_PPRL_SERVICE_VERSION: latest
           PYTEST_BROKER_SERVICE_VERSION: latest
