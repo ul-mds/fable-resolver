@@ -1,0 +1,33 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types:
+      - opened
+      - synchronize
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        data-provider:
+          - "mosaic"
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Poetry
+        uses: ./.github/actions/setup-poetry
+        with:
+          python-version: "3.13"  # Should match the version used in the Docker image.
+      - name: Install dependencies
+        run: poetry install --with dev --extras ${{ matrix.data-provider }}
+      - name: Test
+        run: poetry run pytest tests --cov=fable_resolver --cov-branch --cov-fail-under=90
+        env:
+          PYTEST_USE_TESTCONTAINERS: 1
+          PYTEST_PPRL_SERVICE_VERSION: latest
+          PYTEST_BROKER_SERVICE_VERSION: latest
