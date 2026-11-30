@@ -1,5 +1,5 @@
 import time
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Callable
 
 from fable_client import FableError
 from fable_model import SessionUpdateRequest, ClientMatchSession
@@ -15,7 +15,17 @@ from tests.helpers import assert_eventually
 from tests.routers.test_resolve import _register_client
 
 
-def test_lifespan():
+@pytest.fixture()
+def overwrite_settings_class(monkeypatch, settings_params) -> Callable:
+    def _overwrite(settings_class=Settings):
+        monkeypatch.setattr("fable_resolver.server.Settings", lambda: settings_class(**settings_params))
+
+    return _overwrite
+
+
+def test_lifespan(overwrite_settings_class):
+    overwrite_settings_class()
+
     with TestClient(app):
         assert isinstance(app.state.app_state, AppState)
 
@@ -31,7 +41,7 @@ def test_lifespan_unknown_data_source(monkeypatch):
             pass
 
 
-def test_lifespan_not_supported_data_source(monkeypatch):
+def test_lifespan_not_supported_data_source(monkeypatch, overwrite_settings_class):
     class DummyConfig(BaseModel):
         source: Literal["dummy"] = "dummy"
 
@@ -40,6 +50,7 @@ def test_lifespan_not_supported_data_source(monkeypatch):
 
     monkeypatch.setattr("fable_resolver.server.Settings", TestSettings)
     monkeypatch.setenv("DATA_PROVIDER__SOURCE", "dummy")
+    overwrite_settings_class(TestSettings)
 
     with pytest.raises(NotImplementedError) as e:
         with TestClient(app):
@@ -48,8 +59,16 @@ def test_lifespan_not_supported_data_source(monkeypatch):
     assert str(e.value) == "There is no implementation for data source 'dummy'."
 
 
-def test_lifespan_unexpired_session_is_not_deleted(monkeypatch, match_session, domain_name, redis_client, settings):
+def test_lifespan_unexpired_session_is_not_deleted(
+    monkeypatch,
+    match_session,
+    domain_name,
+    redis_client,
+    settings,
+    overwrite_settings_class,
+):
     monkeypatch.setenv("REDIS__CLEANUP_INTERVAL", "2")
+    overwrite_settings_class()
 
     with TestClient(app) as client:
         _register_client(client, match_session.session, domain_name)
@@ -65,8 +84,10 @@ def test_lifespan_expired_session_is_cleaned_up(
     domain_name,
     settings,
     broker_client,
+    overwrite_settings_class,
 ):
     monkeypatch.setenv("REDIS__CLEANUP_INTERVAL", "2")
+    overwrite_settings_class()
 
     match_session = match_session_factory(2)  # Match session that expires in 2 seconds.
 
@@ -94,8 +115,10 @@ def test_lifespan_session_expired_locally_but_was_extended_at_broker(
     broker_client,
     redis_client,
     settings,
+    overwrite_settings_class,
 ):
     monkeypatch.setenv("REDIS__CLEANUP_INTERVAL", "2")
+    overwrite_settings_class()
 
     match_session = match_session_factory(2)  # Match session that expires in 2 seconds.
 
