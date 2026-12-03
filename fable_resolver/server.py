@@ -34,7 +34,7 @@ def clear_expired_sessions(
     does the cleanup. The lock is never released. Instead, its TTL is defined less than the cleanup interval so it gets
     cleaned up by Redis before the next cleanup check is started.
     """
-    lock = redis_client.lock(lock_key, timeout=s.redis.lock_timeout, blocking=False)
+    lock = redis_client.lock(f"{lock_key}:{s.redis.key_prefix}", timeout=s.redis.lock_timeout, blocking=False)
 
     if not lock.acquire():
         return
