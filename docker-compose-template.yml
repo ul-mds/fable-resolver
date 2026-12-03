@@ -1,0 +1,51 @@
+name: fable-resolver
+
+
+services:
+
+  redis:
+    image: redis:8.6.4
+    command: [ "redis-server", "--appendonly", "yes" ]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+  pprl-service:
+    image: ghcr.io/ul-mds/fable-pprl-service:VERSION  # Set the version here.
+    command: [ "--host", "0.0.0.0", "--port", "8080", "--workers", "4" ]
+    restart: unless-stopped
+    environment:
+      - ROLE=data_owner
+
+  resolver:
+    image: ghcr.io/ul-mds/fable-resolver-DATA_PROVIDER:VERSION  # Set the data provider and version here.
+    command: [ "--host", "0.0.0.0", "--port", "8080", "--workers", "4" ]
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      pprl-service:
+        condition: service_healthy
+    environment:
+      PPRL_SERVICE_BASE_URL: http://pprl-service:8080
+      BROKER_SERVICE_BASE_URL:  # Fill in the Broker URL here.
+      REDIS__URL: redis://redis:6379/0
+      # Depending on the chosen image, there are different DATA_PROVIDER__ environment variables that need to be set.
+      # Check out local-docker-compose.yml for an example for the MOSAIC suite using E-PIX and gPAS.
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://localhost:8080/health'); sys.exit(0)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+volumes:
+  redis_data:
