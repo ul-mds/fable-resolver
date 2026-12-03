@@ -1,6 +1,6 @@
 [project]
 name = "fable-resolver"
-version = "0.7.0"
+version = "0.7.1"
 description = "HTTP-based service for resolving entity pseudonyms leveraging Master Patient Indices in a privacy-preserving record linkage context."
 authors = [
     {name = "Maximilian Jugl"},
