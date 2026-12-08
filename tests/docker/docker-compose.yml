@@ -2,7 +2,7 @@ name: fable-resolver-test
 
 x-broker-env: &broker-env
   AMQP_URL: amqp://guest:guest@amqp:5672//
-  REDIS_URL: redis://redis:6379/0
+  REDIS__URL: redis://redis:6379/0
   NEO4J_URL: bolt://neo4j:7687
   PPRL_SERVICE_BASE_URL: http://pprl-service:8080
 
