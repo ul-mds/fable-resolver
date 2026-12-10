@@ -35,6 +35,7 @@ classifiers = [
 keywords = ["record linkage", "service", "api", "privacy", "bloom filter"]
 
 [project.urls]
+homepage = "https://github.com/ul-mds/fable"
 repository = "https://github.com/ul-mds/fable-resolver"
 
 [project.optional-dependencies]
