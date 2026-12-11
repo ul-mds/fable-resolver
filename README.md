@@ -45,7 +45,7 @@ docker compose -f local-docker-compose.yml up -d
 The API of the Resolver service is reachable via `http://localhost:8080`.
 See the [Configuration section](#configuration) for more details on all available options.
 
-> [!TIP]
+> [!NOTE]
 > Note that this deployment is intended for experimentation and playing around only.
 > All services are started with only one worker process to keep the hardware requirements as slim as possible.
 > Moreover, the Broker is usually not meant to be operated alongside a Resolver.
@@ -136,7 +136,7 @@ The registration endpoint is available on `/resolve/register`.
 
 Metadata attributes can be defined optionally.
 
-> [!TIP]
+> [!NOTE]
 > Locally stored configurations are deleted as soon as the matching session is expired or deleted at the Broker.
 
 ```python
@@ -200,7 +200,7 @@ If other clients have already sent Bloom filters to this session, the Broker aut
 for the currently available filters.
 Any filters submitted later on are matched against all the other filters from the other clients in a new task.
 
-> [!TIP]
+> [!NOTE]
 > The matching can be inherently performed in batched tasks (unless you are the client that submits its filters first)
 > by submitting pseudonyms in multiple requests.
 
@@ -232,7 +232,7 @@ In the following example, a second Resolver service is started and accessible at
 This Resolver is also registered for the matching session `my-session-id` and another pseudonym `403829738` is submitted
 for this client.
 
-> [!TIP]
+> [!NOTE]
 > If you want to locally run a second instance of the Resolver service, either change `REDIS__KEY_PREFIX` to a
 > non-default string or connect it to another Redis database or instance.
 
@@ -404,7 +404,7 @@ You can execute tests by running `pytest tests`.
 Tests will automatically spin up the web API.
 It is also possible to let pytest spin up all necessary containers automatically using [testcontainers](https://testcontainers.com/).
 
-> [!TIP]
+> [!NOTE]
 > Tests will notably take longer when testcontainers are activated since containers will be started and stopped per run.
 
 The following environment variables can be used to configure the setup for running tests.
